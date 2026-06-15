@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SPMS</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .sidebar-brand {
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-brand h2 {
+            font-size: 24px;
+            margin: 0;
+            font-weight: 700;
+        }
+        
+        .sidebar-brand p {
+            font-size: 12px;
+            opacity: 0.8;
+            margin: 5px 0 0 0;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+        
+        .sidebar-menu li {
+            margin: 0;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-menu a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: white;
+        }
+        
+        .sidebar-menu a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left-color: white;
+            font-weight: 600;
+        }
+        
+        .sidebar-menu i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+        }
+        
+        .sidebar-footer a {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-footer a:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .topbar h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin: 0;
+        }
+        
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-info .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-card-icon.blue {
+            background-color: #e3f2fd;
+            color: #2196F3;
+        }
+        
+        .stat-card-icon.green {
+            background-color: #e8f5e9;
+            color: #4CAF50;
+        }
+        
+        .stat-card-icon.orange {
+            background-color: #fff3e0;
+            color: #FF9800;
+        }
+        
+        .stat-card-icon.purple {
+            background-color: #f3e5f5;
+            color: #9C27B0;
+        }
+        
+        .stat-card h3 {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .stat-card .subtext {
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+        }
+        
+        .top-performers {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .top-performers h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .performer-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .performer-item:last-child {
+            border-bottom: none;
+        }
+        
+        .performer-rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .performer-info {
+            flex: 1;
+        }
+        
+        .performer-info h4 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .performer-info p {
+            margin: 3px 0 0 0;
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .performer-score {
+            text-align: right;
+        }
+        
+        .performer-score .marks {
+            font-size: 16px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .performer-score .percentage {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                position: static;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .sidebar-footer {
+                position: static;
+                margin-top: 20px;
+            }
+            
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <h2><i class="fas fa-graduation-cap"></i> SPMS</h2>
+            <p>Student Performance</p>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li><a href="/dashboard" class="active"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="/students/add"><i class="fas fa-user-plus"></i> Add Student</a></li>
+       
+        </ul>
+        
+        <div class="sidebar-footer">
+            <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="topbar">
+            <h1><i class="fas fa-home"></i> Dashboard</h1>
+            <div class="topbar-right">
+                <div class="user-info">
+<div class="avatar"
+     th:text="${teacherName != null ? teacherName.substring(0,1) : 'T'}">
+</div>
+                    <span th:text="${teacherName}"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-card-icon blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Total Students</h3>
+                    <div class="value" th:text="${totalStudents}"></div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-card-icon green">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <h3>Average Performance</h3>
+                    <div class="value" th:text="${averagePercentage + '%'}"></div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-card-icon orange">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h3>Top Performer</h3>
+                    <div class="value" th:if="${topPerformer != null}" th:text="${topPerformer.total}"></div>
+                    <div class="value" th:if="${topPerformer == null}">-</div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-card-icon purple">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h3>Class Strength</h3>
+                    <div class="value" th:text="${totalStudents}"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row" style="margin-top: 20px;">
+            <div class="col-lg-8">
+                <div class="top-performers">
+                    <h3><i class="fas fa-trophy"></i> Top Performers</h3>
+                    <div th:if="${topThree != null and topThree.size() > 0}">
+                        <div th:each="student, iterStat : ${topThree}" class="performer-item">
+                            <div class="performer-rank" th:text="${iterStat.count}"></div>
+                            <div class="performer-info">
+                                <h4 th:text="${student.name}"></h4>
+                                <p th:text="${student.dept}"></p>
+                            </div>
+                            <div class="performer-score">
+                                <div class="marks" th:text="${student.total}"></div>
+                                <div class="percentage" th:text="${#numbers.formatDecimal(student.percentage, 1, 2)} + '%'"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:if="${topThree == null or topThree.size() == 0}" style="text-align: center; color: #999; padding: 20px;">
+                        <i class="fas fa-inbox" style="font-size: 32px; opacity: 0.5;"></i>
+                        <p style="margin-top: 10px;">No students enrolled yet</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="top-performers">
+                    <h3><i class="fas fa-info-circle"></i> Quick Stats</h3>
+                    <div style="padding: 20px 0;">
+                        <div style="margin-bottom: 15px;">
+                            <p style="color: #999; font-size: 12px; margin: 0;">Total Marks</p>
+                            <p style="font-size: 18px; font-weight: 700; color: #333; margin: 5px 0 0 0;" th:if="${topPerformer != null}" th:text="${topPerformer.total}"></p>
+                            <p style="font-size: 18px; font-weight: 700; color: #333; margin: 5px 0 0 0;" th:if="${topPerformer == null}">-</p>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <p style="color: #999; font-size: 12px; margin: 0;">Top Grade</p>
+                            <p style="font-size: 18px; font-weight: 700; color: #667eea; margin: 5px 0 0 0;" th:if="${topPerformer != null}" th:text="${topPerformer.grade}"></p>
+                            <p style="font-size: 18px; font-weight: 700; color: #667eea; margin: 5px 0 0 0;" th:if="${topPerformer == null}">-</p>
+                        </div>
+                        <div>
+                            <p style="color: #999; font-size: 12px; margin: 0;">Class Average</p>
+                            <p style="font-size: 18px; font-weight: 700; color: #4CAF50; margin: 5px 0 0 0;" th:text="${averagePercentage + '%'}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
